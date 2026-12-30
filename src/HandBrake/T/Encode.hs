@@ -17,7 +17,7 @@ import Data.Function.Unicode  ( (∘) )
 
 -- fpath -------------------------------
 
-import FPath.AbsDir         ( absdir, root )
+import FPath.AbsDir         ( absdir, rootdir )
 import FPath.AbsFile        ( absfile )
 import FPath.PathComponent  ( pc )
 
@@ -25,7 +25,7 @@ import FPath.PathComponent  ( pc )
 
 import Data.MoreUnicode.Functor  ( (⊳) )
 import Data.MoreUnicode.Lens     ( (⊢), (⊩) )
-import Data.MoreUnicode.Maybe    ( pattern 𝕵, pattern 𝕹 )
+import Data.MoreUnicode.Maybe    ( pattern 𝓙, pattern 𝓝 )
 import Data.MoreUnicode.Natural  ( ℕ )
 import Data.MoreUnicode.String   ( 𝕊 )
 import Data.MoreUnicode.Text     ( 𝕋 )
@@ -78,7 +78,7 @@ tests =
       testEncode nm req exp =
         testGroup nm $
           assertListEqR nm (fst ⊳ encodeArgs @UsageFPathIOError req) exp
-      base_req = encodeRequest [absfile|/nonesuch|] root 3 (𝕵 "bob")
+      base_req = encodeRequest [absfile|/nonesuch|] rootdir 3 (𝓙 "bob")
                                (AudioTracks $ pure 2)
                    & subtitles ⊢ (SubtitleTracks [3,4])
       usage_error nm txt req =
@@ -145,7 +145,7 @@ tests =
                  , "--output"  , "/S - 05x03 - bob.mkv"
                  ]
     , testEncode "Series S 6, no name"
-                 (base_req & numbering ⊢ Series (6,"S") 1 & name ⊢ 𝕹)
+                 (base_req & numbering ⊢ Series (6,"S") 1 & name ⊢ 𝓝)
                  [ "--input"   , "/nonesuch"
                  , "--title"   , "3"
                  , "--markers"
@@ -160,7 +160,7 @@ tests =
                  , "--output"  , "/S - 06x04.mkv"
                  ]
     , testEncode "chapters 6,7" (base_req & chapters
-                                          ⊢ (Chapters $ 𝕵 (6 +=+ 7)))
+                                          ⊢ (Chapters $ 𝓙 (6 +=+ 7)))
                  [ "--input"   , "/nonesuch"
                  , "--title"   , "3"
                  , "--markers"
@@ -176,7 +176,7 @@ tests =
                  , "--output"  , "/03-bob.mkv"
                  ]
     , testEncode "chapters 5"
-                 (base_req & chapters ⊢ (Chapters ∘ 𝕵 $ SingletonRange 5))
+                 (base_req & chapters ⊢ (Chapters ∘ 𝓙 $ SingletonRange 5))
                  [ "--input"   , "/nonesuch"
                  , "--title"   , "3"
                  , "--markers"
@@ -259,7 +259,7 @@ tests =
                  , "--quality" , "22.5"
                  , "--output"  , "/03-bob.mkv"
                  ]
-    , testEncode "no audio copy" (base_req & audioEncoder ⊢ 𝕵 "mp3")
+    , testEncode "no audio copy" (base_req & audioEncoder ⊢ 𝓙 "mp3")
                  [ "--input"   , "/nonesuch"
                  , "--title"   , "3"
                  , "--markers"
@@ -273,7 +273,7 @@ tests =
                  , "--quality" , "26.0"
                  , "--output"  , "/03-bob.mkv"
                  ]
-    , testEncode "no name" (base_req & name ⊢ 𝕹)
+    , testEncode "no name" (base_req & name ⊢ 𝓝)
                  [ "--input"   , "/nonesuch"
                  , "--title"   , "3"
                  , "--markers"
@@ -289,10 +289,10 @@ tests =
                  ]
     , usage_error "no name, no number"
                   "no number & no title"
-                  (base_req & name ⊢ 𝕹 & numbering ⊢ NoNumber)
+                  (base_req & name ⊢ 𝓝 & numbering ⊢ NoNumber)
     , usage_error "illegal range"
                   "illegal range «[7-»"
-                  (base_req & chapters ⊢ Chapters (𝕵 $ LowerBoundRange (Bound 7 Inclusive)))
+                  (base_req & chapters ⊢ Chapters (𝓙 $ LowerBoundRange (Bound 7 Inclusive)))
     , testEncode "outputDir " (base_req & outputDir ⊢ [absdir|/out/|])
                  [ "--input"   , "/nonesuch"
                  , "--title"   , "3"
@@ -325,14 +325,14 @@ tests =
                  (base_req & input ⊢ [absfile|/not-here|]
                            & titleID ⊢ 5
                            & numbering ⊢ Series (7,"T") 1
-                           & name ⊢ 𝕹
-                           & chapters ⊢ Chapters (𝕵 $ 7 +=+ 9)
+                           & name ⊢ 𝓝
+                           & chapters ⊢ Chapters (𝓙 $ 7 +=+ 9)
                            & twoPass ⊢ NoTwoPass
                            & profile ⊢ ProfileH265_720P
                            & audios ⊢ AudioTracks (2 :| [1])
                            & subtitles ⊢ SubtitleTracks []
                            & quality ⊢ 26
-                           & audioEncoder ⊢ 𝕵 "flac24,av_aac"
+                           & audioEncoder ⊢ 𝓙 "flac24,av_aac"
                            & outputDir ⊢ [absdir|/outdir/|]
                            & outputName ⊩ [pc|out.mkv|])
                  [ "--input"   , "/not-here"
@@ -351,13 +351,13 @@ tests =
                  (base_req & input ⊢ [absfile|/not-here|]
                            & titleID ⊢ 5
                            & numbering ⊢ Series (7,"T") 1
-                           & name ⊢ 𝕹
-                           & chapters ⊢ Chapters (𝕵 $ 7 +=+ 9)
+                           & name ⊢ 𝓝
+                           & chapters ⊢ Chapters (𝓙 $ 7 +=+ 9)
                            & profile ⊢ Profile_DeadVideo
                            & audios ⊢ AudioTracks (2 :| [1])
                            & subtitles ⊢ SubtitleTracks []
                            & quality ⊢ 26
-                           & audioEncoder ⊢ 𝕵 "flac24,av_aac"
+                           & audioEncoder ⊢ 𝓙 "flac24,av_aac"
                            & outputDir ⊢ [absdir|/outdir/|]
                            & outputName ⊩ [pc|out.mkv|])
                  [ "--input"   , "/not-here"

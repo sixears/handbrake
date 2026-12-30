@@ -65,7 +65,7 @@ import Control.Lens.Lens  ( Lens', lens )
 import Data.MoreUnicode.Applicative  ( (⋪), (⋫), (⊵), (∤) )
 import Data.MoreUnicode.Functor      ( (⊳) )
 import Data.MoreUnicode.Lens         ( (⊣) )
-import Data.MoreUnicode.Maybe        ( 𝕄, pattern 𝕵, pattern 𝕹 )
+import Data.MoreUnicode.Maybe        ( 𝕄, pattern 𝓙, pattern 𝓝 )
 import Data.MoreUnicode.Monad        ( (≫) )
 import Data.MoreUnicode.Monoid       ( ю )
 import Data.MoreUnicode.Text         ( 𝕋 )
@@ -199,24 +199,24 @@ instance Show Chapters where
   show c = [fmt|Chapters «%T»|] c
 
 instance Printable Chapters where
-  print (Chapters 𝕹)                       = P.text ""
-  print (Chapters (𝕵 (SingletonRange n)))  = P.text $ [fmt|%d|] n
-  print (Chapters (𝕵 (InfiniteRange)))     = P.text $ [fmt|-|]
-  print (Chapters (𝕵 (LowerBoundRange (Bound a Inclusive)))) =
+  print (Chapters 𝓝)                       = P.text ""
+  print (Chapters (𝓙 (SingletonRange n)))  = P.text $ [fmt|%d|] n
+  print (Chapters (𝓙 (InfiniteRange)))     = P.text $ [fmt|-|]
+  print (Chapters (𝓙 (LowerBoundRange (Bound a Inclusive)))) =
     P.text $ [fmt|[%d-|] a
-  print (Chapters (𝕵 (LowerBoundRange (Bound a Exclusive)))) =
+  print (Chapters (𝓙 (LowerBoundRange (Bound a Exclusive)))) =
     P.text $ [fmt|(%d-|] a
-  print (Chapters (𝕵 (UpperBoundRange (Bound a Inclusive)))) =
+  print (Chapters (𝓙 (UpperBoundRange (Bound a Inclusive)))) =
     P.text $ [fmt|-%d]|] a
-  print (Chapters (𝕵 (UpperBoundRange (Bound a Exclusive)))) =
+  print (Chapters (𝓙 (UpperBoundRange (Bound a Exclusive)))) =
     P.text $ [fmt|-%d)|] a
-  print (Chapters (𝕵 (SpanRange (Bound a Inclusive) (Bound b Inclusive)))) =
+  print (Chapters (𝓙 (SpanRange (Bound a Inclusive) (Bound b Inclusive)))) =
     P.text $ [fmt|[%d-%d]|] a b
-  print (Chapters (𝕵 (SpanRange (Bound a Exclusive) (Bound b Inclusive)))) =
+  print (Chapters (𝓙 (SpanRange (Bound a Exclusive) (Bound b Inclusive)))) =
     P.text $ [fmt|(%d-%d]|] a b
-  print (Chapters (𝕵 (SpanRange (Bound a Inclusive) (Bound b Exclusive)))) =
+  print (Chapters (𝓙 (SpanRange (Bound a Inclusive) (Bound b Exclusive)))) =
     P.text $ [fmt|[%d-%d)|] a b
-  print (Chapters (𝕵 (SpanRange (Bound a Exclusive) (Bound b Exclusive)))) =
+  print (Chapters (𝓙 (SpanRange (Bound a Exclusive) (Bound b Exclusive)))) =
     P.text $ [fmt|(%d-%d)|] a b
 
 parseSimpleNRange ∷ CharParsing γ ⇒ γ (Range ℕ)
@@ -224,16 +224,16 @@ parseSimpleNRange =
   let readN ∷ CharParsing γ ⇒ γ ℕ
       readN = read ⊳ some digit
       toRange ∷ ℕ → 𝕄 ℕ → Range ℕ
-      toRange a 𝕹     = SingletonRange a
-      toRange a (𝕵 b) = a +=+ b
+      toRange a 𝓝     = SingletonRange a
+      toRange a (𝓙 b) = a +=+ b
    in toRange ⊳ readN ⊵ optional (char '-' ⋫ readN)
 
 instance Parsecable Chapters where
-  parser = Chapters ∘ 𝕵 ⊳ parseSimpleNRange
+  parser = Chapters ∘ 𝓙 ⊳ parseSimpleNRange
 
 parseChapters ∷ Parser Chapters
 parseChapters =
-  option parsecReader (ю [ short 'c', long "chapters", value (Chapters 𝕹)
+  option parsecReader (ю [ short 'c', long "chapters", value (Chapters 𝓝)
                          , help "select chapters to encode" ])
 
 ------------------------------------------------------------
@@ -475,12 +475,12 @@ encodeRequest i d t n as =
                     , _options   =
                       EncodeOptions
                         { _numbering    = Number 0
-                        , _chapters     = Chapters 𝕹
+                        , _chapters     = Chapters 𝓝
                         , _twoPass      = TwoPass
                         , _profile      = ProfileH265_2160P
                         , _quality      = defaultQuality
-                        , _outputName   = 𝕹
-                        , _audioEncoder = 𝕹
+                        , _outputName   = 𝓝
+                        , _audioEncoder = 𝓝
                         }
                     }
                 }
@@ -501,17 +501,17 @@ erImpliedName ∷ (AsUsageError ε, AsFPathError ε, MonadError ε η) ⇒
 erImpliedName er = do
   case er ⊣ numbering of
         NoNumber        → case nameSafe er of
-                            𝕵 n → return $ [fmtT|%t.mkv|] n
-                            𝕹   → throwUsage $ [fmtT|no number & no title|]
+                            𝓙 n → return $ [fmtT|%t.mkv|] n
+                            𝓝   → throwUsage $ [fmtT|no number & no title|]
         Number _        → do output_num ← outputNum er
                              case nameSafe er of
-                               𝕵 n → return $ [fmtT|%02d-%t.mkv|] output_num n
-                               𝕹   → return $ [fmtT|%02d.mkv|]    output_num
+                               𝓙 n → return $ [fmtT|%02d-%t.mkv|] output_num n
+                               𝓝   → return $ [fmtT|%02d.mkv|]    output_num
         Series (s,nm) _ → do output_num ← outputNum er
                              case nameSafe er of
-                               𝕵 n → return $ [fmtT|%t - %02dx%02d - %t.mkv|]
+                               𝓙 n → return $ [fmtT|%t - %02dx%02d - %t.mkv|]
                                                     nm   s output_num n
-                               𝕹   → return $ [fmtT|%t - %02dx%02d.mkv|]
+                               𝓝   → return $ [fmtT|%t - %02dx%02d.mkv|]
                                                     nm   s output_num
 
 --------------------
@@ -521,8 +521,8 @@ erOutput ∷ (AsUsageError ε, AsFPathError ε, MonadError ε η) ⇒
            EncodeRequest → η AbsFile
 erOutput er = do
   p ← case er ⊣ outputName of
-        𝕹 → erImpliedName er ≫ FPath.Parseable.parse @RelFile
-        𝕵 f → FPath.Parseable.parse @RelFile f
+        𝓝 → erImpliedName er ≫ FPath.Parseable.parse @RelFile
+        𝓙 f → FPath.Parseable.parse @RelFile f
   return $ (er ⊣ outputDir) ⫻ p
 
 --------------------
@@ -548,8 +548,8 @@ encodeArgs er = do
                    NoTwoPass → []
                , [ "--preset", toText $ er ⊣ profile ]
                , case er ⊣ audioEncoder of
-                   𝕹   → [ "--aencoder", "copy" ]
-                   𝕵 t → [ "--aencoder", t ]
+                   𝓝   → [ "--aencoder", "copy" ]
+                   𝓙 t → [ "--aencoder", t ]
                , [ "--audio", [fmt|%L|] (show ⊳ unAudioTracks (er ⊣ audios)) ]
                , case unSubtitleTracks (er ⊣ subtitles) of
                    [] → []

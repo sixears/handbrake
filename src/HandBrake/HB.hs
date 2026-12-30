@@ -6,7 +6,8 @@ where
 
 import Control.Monad       ( forM, return )
 import Data.Function       ( (&) )
-import Data.List.NonEmpty  ( NonEmpty, toList, unzip )
+import Data.Functor        ( unzip )
+import Data.List.NonEmpty  ( NonEmpty, toList )
 import Data.Maybe          ( maybe )
 import Data.Word           ( Word8 )
 import GHC.Stack           ( HasCallStack )
@@ -30,7 +31,7 @@ import FPath.File              ( File )
 
 -- log-plus ----------------------------
 
-import Log  ( Log )
+import LogPlus  ( Log )
 
 -- logging-effect ----------------------
 
@@ -50,8 +51,8 @@ import MockIO.Process.MLCmdSpec  ( MLCmdSpec, mkMLCmdW' )
 
 -- monaderror-io -----------------------
 
-import MonadError.IO        ( ӝ )
-import MonadError.IO.Error  ( AsIOError )
+import MonadError.IO          ( ӝ )
+import MonadError.IO.IOError  ( AsIOError )
 
 -- monadio-plus ------------------------
 
@@ -65,7 +66,7 @@ import MonadIO.Process.CmdSpec        ( cwd )
 
 import Data.MoreUnicode.Functor  ( (⊳) )
 import Data.MoreUnicode.Lens     ( (⊢) )
-import Data.MoreUnicode.Maybe    ( 𝕄, pattern 𝕵 )
+import Data.MoreUnicode.Maybe    ( 𝕄, pattern 𝓙 )
 import Data.MoreUnicode.Monad    ( (≫) )
 import Data.MoreUnicode.Text     ( 𝕋 )
 
@@ -106,7 +107,7 @@ scan file wd stream_id do_mock =
              , "--input", toText file
              , "--title", maybe "0" (pack ∘ show) stream_id
              ]
-   in mkMLCmdW' Paths.handbrakeCLI args do_mock & cwd ⊢ 𝕵 wd
+   in mkMLCmdW' Paths.handbrakeCLI args do_mock & cwd ⊢ 𝓙 wd
 
 ----------------------------------------
 
@@ -116,7 +117,7 @@ encArgs ∷ ∀ ε η . (AsUsageError ε, AsFPathError ε, MonadError ε η) ⇒
 
 encArgs file output_dir stream_id name ds = do
   let req ∷ EncodeRequest
-      req = encodeRequest1 file output_dir stream_id (𝕵 name) & details ⊢ ds
+      req = encodeRequest1 file output_dir stream_id (𝓙 name) & details ⊢ ds
   (args, outputf) ← encodeArgs req
   return (mkMLCmdW' Paths.handbrakeCLI args, outputf)
 

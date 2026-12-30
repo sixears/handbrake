@@ -1,3 +1,7 @@
+1.0.3.3 2026-12-30
+==================
+- update for log-plus ≥ 1.0.0.0, monaderror-io 1.3.2.0
+
 1.0.3.2 2023-09-21
 ==================
 - src/HandBrake/Paths should be generated at build time
